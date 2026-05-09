@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chalames CRM — Leather Goods</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cognac: #6B3A2A;
+  --cognac-light: #8B4E38;
+  --cognac-dark: #4A2519;
+  --gold: #C9A84C;
+  --gold-light: #E8C97A;
+  --gold-pale: #F5EDD8;
+  --cream: #FAF6EE;
+  --cream-dark: #F0E8D8;
+  --brown-mid: #9C6E4A;
+  --text-dark: #2C1A0E;
+  --text-mid: #6B4C35;
+  --text-light: #A08060;
+  --border: #DDD0BC;
+  --border-light: #EDE4D4;
+  --white: #FFFDF9;
+  --green: #2E7D52;
+  --green-bg: #E8F5EE;
+  --blue: #1A5FA8;
+  --blue-bg: #E8F0F8;
+  --amber: #B07D20;
+  --amber-bg: #FDF3DC;
+  --red: #A02020;
+  --red-bg: #FAE8E8;
+  --sidebar-w: 220px;
+}
+ 
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text-dark); min-height: 100vh; display: flex; }
+ 
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar-w); min-height: 100vh; background: var(--cognac-dark);
+  display: flex; flex-direction: column; flex-shrink: 0; position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+}
+.sidebar-logo {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.sidebar-logo h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px; font-weight: 600; color: var(--gold-light);
+  letter-spacing: 2px; text-transform: uppercase;
+}
+.sidebar-logo p { font-size: 10px; color: rgba(255,255,255,0.4); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 3px; }
+ 
+.sidebar-nav { flex: 1; padding: 16px 0; }
+.nav-section { font-size: 10px; color: rgba(255,255,255,0.3); letter-spacing: 1.5px; text-transform: uppercase; padding: 12px 20px 6px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 20px; cursor: pointer; transition: all 0.2s;
+  color: rgba(255,255,255,0.6); font-size: 13px; font-weight: 400;
+  border-left: 3px solid transparent;
+}
+.nav-item:hover { background: rgba(255,255,255,0.06); color: white; }
+.nav-item.active { background: rgba(201,168,76,0.15); color: var(--gold-light); border-left-color: var(--gold); }
+.nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+.nav-badge {
+  margin-left: auto; background: var(--red); color: white;
+  font-size: 10px; padding: 1px 6px; border-radius: 10px; font-weight: 500;
+}
+ 
+.sidebar-footer { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.1); }
+.sidebar-user { display: flex; align-items: center; gap: 10px; }
+.user-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--gold); display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 500; color: var(--cognac-dark);
+}
+.user-name { font-size: 12px; color: rgba(255,255,255,0.7); }
+.user-role { font-size: 10px; color: rgba(255,255,255,0.35); }
+ 
+/* MAIN */
+.main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+ 
+/* TOPBAR */
+.topbar {
+  background: var(--white); border-bottom: 1px solid var(--border);
+  padding: 0 28px; height: 56px; display: flex; align-items: center; gap: 16px;
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-title { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 500; flex: 1; }
+.topbar-search {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--cream); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 12px; width: 240px;
+}
+.topbar-search input { border: none; background: transparent; font-size: 13px; font-family: 'DM Sans', sans-serif; color: var(--text-dark); outline: none; flex: 1; }
+.topbar-search input::placeholder { color: var(--text-light); }
+.topbar-icon {
+  width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--white); display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-mid); transition: all 0.2s; position: relative;
+}
+.topbar-icon:hover { background: var(--cream); }
+.notif-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--red); border: 1.5px solid white; }
+ 
+/* CONTENT AREA */
+.content { flex: 1; overflow: auto; }
+.screen { display: none; }
+.screen.active { display: block; }
+ 
+/* ── DASHBOARD ── */
+.dashboard-wrap { padding: 28px; }
+.page-header { margin-bottom: 24px; }
+.page-header h2 { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 500; }
+.page-header p { color: var(--text-light); font-size: 13px; margin-top: 4px; }
+ 
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.kpi-card {
+  background: var(--white); border: 1px solid var(--border-light);
+  border-radius: 12px; padding: 20px;
+}
+.kpi-label { font-size: 11px; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+.kpi-value { font-size: 28px; font-weight: 500; font-family: 'Playfair Display', serif; color: var(--text-dark); }
+.kpi-sub { font-size: 12px; color: var(--green); margin-top: 4px; }
+.kpi-icon { float: right; margin-top: -4px; font-size: 28px; opacity: 0.2; }
+ 
+.dash-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
+.dash-card { background: var(--white); border: 1px solid var(--border-light); border-radius: 12px; padding: 20px; }
+.dash-card-title { font-size: 13px; font-weight: 500; margin-bottom: 16px; color: var(--text-mid); text-transform: uppercase; letter-spacing: 0.5px; }
+ 
+.order-row { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border-light); gap: 12px; }
+.order-row:last-child { border-bottom: none; }
+.order-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--gold-pale); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: var(--brown-mid); flex-shrink: 0; }
+.order-info { flex: 1; }
+.order-name { font-size: 13px; font-weight: 500; }
+.order-prod { font-size: 11px; color: var(--text-light); margin-top: 1px; }
+.order-amount { font-size: 13px; font-weight: 500; color: var(--text-dark); }
+.status-badge { font-size: 10px; padding: 3px 8px; border-radius: 20px; font-weight: 500; }
+.s-delivered { background: var(--green-bg); color: var(--green); }
+.s-processing { background: var(--amber-bg); color: var(--amber); }
+.s-shipped { background: var(--blue-bg); color: var(--blue); }
+.s-draft { background: var(--cream-dark); color: var(--text-mid); }
+.s-complaint { background: var(--red-bg); color: var(--red); }
+ 
+.campaign-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border-light); }
+.campaign-item:last-child { border-bottom: none; }
+.campaign-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.c-dot-green { background: var(--green); }
+.c-dot-gold { background: var(--gold); }
+.c-dot-blue { background: var(--blue); }
+.campaign-info { flex: 1; }
+.campaign-name { font-size: 13px; font-weight: 500; }
+.campaign-sub { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+.campaign-count { font-size: 12px; font-weight: 500; color: var(--text-mid); }
+ 
+/* ── INBOX (3 columns) ── */
+.inbox-wrap { display: grid; grid-template-columns: 260px 1fr 260px; height: calc(100vh - 56px); }
+ 
+.inbox-col { border-right: 1px solid var(--border); display: flex; flex-direction: column; background: var(--white); overflow: hidden; }
+.inbox-col:last-child { border-right: none; border-left: 1px solid var(--border); background: var(--cream); }
+.inbox-col-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.inbox-col-title { font-size: 13px; font-weight: 500; flex: 1; }
+.badge-count { background: var(--red); color: white; font-size: 10px; padding: 1px 6px; border-radius: 10px; }
+.badge-gold { background: var(--gold-pale); color: var(--amber); font-size: 10px; padding: 1px 6px; border-radius: 10px; }
+ 
+.inbox-search { padding: 10px 12px; border-bottom: 1px solid var(--border-light); flex-shrink: 0; }
+.inbox-search-inner { display: flex; align-items: center; gap: 6px; background: var(--cream); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
+.inbox-search-inner input { border: none; background: transparent; font-size: 12px; font-family: 'DM Sans', sans-serif; outline: none; flex: 1; color: var(--text-dark); }
+ 
+.channel-filter { display: flex; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--border-light); flex-shrink: 0; flex-wrap: wrap; }
+.ch-pill { font-size: 10px; padding: 3px 8px; border-radius: 12px; border: 1px solid var(--border); color: var(--text-light); cursor: pointer; background: white; transition: all 0.15s; }
+.ch-pill.active { background: var(--cognac); border-color: var(--cognac); color: white; }
+.ch-pill:hover:not(.active) { border-color: var(--brown-mid); color: var(--brown-mid); }
+ 
+.conv-list { flex: 1; overflow-y: auto; }
+.conv-item { padding: 12px 14px; border-bottom: 1px solid var(--border-light); cursor: pointer; display: flex; gap: 10px; transition: background 0.15s; }
+.conv-item:hover { background: var(--cream); }
+.conv-item.active { background: var(--gold-pale); border-left: 3px solid var(--gold); }
+.conv-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+.av-gold { background: var(--gold-pale); color: var(--amber); }
+.av-cognac { background: rgba(107,58,42,0.12); color: var(--cognac); }
+.av-blue { background: var(--blue-bg); color: var(--blue); }
+.av-green { background: var(--green-bg); color: var(--green); }
+.av-red { background: var(--red-bg); color: var(--red); }
+.conv-body { flex: 1; min-width: 0; }
+.conv-name-row { display: flex; justify-content: space-between; align-items: center; }
+.conv-name { font-size: 13px; font-weight: 500; }
+.conv-time { font-size: 10px; color: var(--text-light); }
+.conv-preview { font-size: 11px; color: var(--text-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
+.conv-tags { display: flex; gap: 4px; margin-top: 5px; align-items: center; }
+.tag-pill { font-size: 9px; padding: 1px 6px; border-radius: 8px; font-weight: 500; }
+.t-fb { background: #E8F0F8; color: #1A5FA8; }
+.t-zalo { background: var(--green-bg); color: var(--green); }
+.t-shopee { background: #FDE8E8; color: #B03030; }
+.t-ig { background: #F5E8F8; color: #7030A0; }
+.t-gold { background: var(--gold-pale); color: var(--amber); }
+.t-silver { background: var(--cream-dark); color: var(--text-mid); }
+.t-platinum { background: #E8EAF0; color: #3040A0; }
+.t-urgent { background: var(--red-bg); color: var(--red); }
+.t-b2b { background: var(--amber-bg); color: var(--amber); }
+.unread-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); flex-shrink: 0; margin-top: 1px; }
+ 
+/* Chat area */
+.chat-col { display: flex; flex-direction: column; background: var(--white); }
+.chat-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.chat-header-name { font-size: 14px; font-weight: 500; }
+.chat-header-sub { font-size: 11px; color: var(--text-light); }
+.chat-messages { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; background: var(--cream); }
+.msg-wrap { display: flex; gap: 8px; align-items: flex-end; }
+.msg-wrap.out { flex-direction: row-reverse; }
+.msg-av { width: 26px; height: 26px; border-radius: 50%; background: var(--gold-pale); display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 500; color: var(--amber); flex-shrink: 0; }
+.bubble { max-width: 70%; padding: 9px 13px; border-radius: 14px; font-size: 13px; line-height: 1.5; }
+.bubble-in { background: white; border: 1px solid var(--border-light); border-bottom-left-radius: 4px; color: var(--text-dark); }
+.bubble-out { background: var(--cognac); color: white; border-bottom-right-radius: 4px; }
+.msg-time { font-size: 10px; color: var(--text-light); margin-top: 3px; }
+.msg-time.right { text-align: right; }
+ 
+.ai-suggest { margin: 0 12px 10px; background: #F0EDF8; border: 1px solid #C8C0E8; border-radius: 10px; padding: 10px 12px; flex-shrink: 0; }
+.ai-suggest-label { font-size: 10px; font-weight: 500; color: #4A3A90; margin-bottom: 6px; display: flex; align-items: center; gap: 5px; }
+.ai-classify { font-size: 10px; background: #E0DCF5; color: #3A2880; padding: 1px 7px; border-radius: 8px; margin-left: 4px; }
+.ai-suggest-text { font-size: 12px; color: #2A1A60; line-height: 1.55; margin-bottom: 8px; }
+.ai-actions { display: flex; gap: 6px; }
+.ai-btn { font-size: 11px; padding: 4px 10px; border-radius: 8px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; border: 1px solid #C8C0E8; background: white; color: #4A3A90; }
+.ai-btn.primary { background: #4A3A90; color: white; border-color: #4A3A90; }
+.ai-btn:hover { opacity: 0.85; }
+ 
+.chat-input-area { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: flex-end; flex-shrink: 0; background: white; }
+.chat-input { flex: 1; background: var(--cream); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 13px; font-family: 'DM Sans', sans-serif; resize: none; outline: none; color: var(--text-dark); }
+.chat-send { background: var(--cognac); color: white; border: none; border-radius: 10px; padding: 8px 14px; cursor: pointer; font-size: 13px; transition: background 0.2s; }
+.chat-send:hover { background: var(--cognac-light); }
+ 
+/* Profile column */
+.profile-col { display: flex; flex-direction: column; overflow-y: auto; }
+.profile-section { padding: 14px 14px 0; }
+.profile-section + .profile-section { border-top: 1px solid var(--border); padding-top: 14px; }
+.profile-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.profile-av { width: 42px; height: 42px; border-radius: 50%; background: var(--gold-pale); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; color: var(--amber); }
+.profile-name { font-size: 14px; font-weight: 500; }
+.profile-sub { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+.profile-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
+ 
+.stat-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+.stat-mini { background: white; border: 1px solid var(--border-light); border-radius: 8px; padding: 8px 10px; }
+.stat-mini-label { font-size: 9px; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; }
+.stat-mini-val { font-size: 15px; font-weight: 500; font-family: 'Playfair Display', serif; margin-top: 2px; }
+ 
+.sec-label { font-size: 10px; font-weight: 500; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+.hist-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border-light); font-size: 12px; }
+.hist-row:last-child { border-bottom: none; }
+.hist-prod { color: var(--text-dark); }
+.hist-price { color: var(--text-mid); font-weight: 500; }
+ 
+.order-draft-box { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; }
+.draft-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 12px; }
+.draft-label { color: var(--text-light); }
+.draft-val { font-weight: 500; color: var(--text-dark); }
+.draft-val.highlight { color: var(--cognac); }
+.create-order-btn { width: 100%; background: var(--green); color: white; border: none; border-radius: 8px; padding: 8px; font-size: 12px; font-family: 'DM Sans', sans-serif; cursor: pointer; margin-top: 8px; transition: background 0.2s; }
+.create-order-btn:hover { background: #256644; }
+ 
+/* ── CUSTOMERS ── */
+.customers-wrap { padding: 28px; }
+.cust-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.cust-search { display: flex; align-items: center; gap: 8px; background: white; border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; flex: 1; max-width: 320px; }
+.cust-search input { border: none; background: transparent; font-size: 13px; font-family: 'DM Sans', sans-serif; outline: none; flex: 1; }
+.filter-btn { display: flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 8px; background: white; font-size: 12px; cursor: pointer; color: var(--text-mid); font-family: 'DM Sans', sans-serif; }
+.filter-btn:hover { background: var(--cream); }
+.add-btn { display: flex; align-items: center; gap: 6px; padding: 8px 16px; background: var(--cognac); color: white; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; margin-left: auto; }
+ 
+.cust-table { background: white; border: 1px solid var(--border-light); border-radius: 12px; overflow: hidden; }
+.table-header { display: grid; grid-template-columns: 2fr 1fr 1fr 1.2fr 1fr 1fr; padding: 10px 16px; background: var(--cream); border-bottom: 1px solid var(--border); font-size: 10px; font-weight: 500; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.8px; }
+.table-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1.2fr 1fr 1fr; padding: 12px 16px; border-bottom: 1px solid var(--border-light); align-items: center; cursor: pointer; transition: background 0.15s; }
+.table-row:last-child { border-bottom: none; }
+.table-row:hover { background: var(--cream); }
+.cust-name-cell { display: flex; align-items: center; gap: 10px; }
+.cust-av { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; flex-shrink: 0; }
+.cust-full-name { font-size: 13px; font-weight: 500; }
+.cust-phone { font-size: 11px; color: var(--text-light); margin-top: 1px; }
+.cell-text { font-size: 13px; color: var(--text-dark); }
+.cell-muted { font-size: 12px; color: var(--text-light); }
+.hang-badge { font-size: 10px; padding: 3px 8px; border-radius: 12px; font-weight: 500; display: inline-block; }
+.h-bronze { background: #F5E8D8; color: #7A4A1A; }
+.h-silver { background: #F0EEE8; color: #5A5550; }
+.h-gold { background: var(--gold-pale); color: var(--amber); }
+.h-platinum { background: #E8EAF0; color: #3040A0; }
+.h-diamond { background: var(--cognac-dark); color: var(--gold-light); }
+ 
+/* ── NEW ORDER ── */
+.order-wrap { padding: 28px; max-width: 820px; }
+.order-form-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+.form-card { background: white; border: 1px solid var(--border-light); border-radius: 12px; padding: 20px; }
+.form-card-title { font-size: 13px; font-weight: 500; color: var(--text-mid); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border-light); }
+.form-row { margin-bottom: 14px; }
+.form-label { font-size: 11px; color: var(--text-light); margin-bottom: 5px; font-weight: 500; }
+.form-input { width: 100%; background: var(--cream); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 13px; font-family: 'DM Sans', sans-serif; color: var(--text-dark); outline: none; transition: border 0.2s; }
+.form-input:focus { border-color: var(--cognac); }
+.form-select { width: 100%; background: var(--cream); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 13px; font-family: 'DM Sans', sans-serif; color: var(--text-dark); outline: none; }
+ 
+.product-pick { display: flex; gap: 8px; margin-bottom: 10px; }
+.product-pick select { flex: 1; }
+.product-list { margin-top: 10px; }
+.product-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--cream); border: 1px solid var(--border-light); border-radius: 8px; margin-bottom: 6px; }
+.product-item-name { flex: 1; font-size: 12px; }
+.product-item-price { font-size: 12px; font-weight: 500; color: var(--text-mid); }
+.remove-btn { color: var(--red); cursor: pointer; font-size: 16px; line-height: 1; }
+ 
+.order-summary { background: var(--gold-pale); border: 1px solid var(--gold-light); border-radius: 10px; padding: 14px; }
+.sum-row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
+.sum-label { color: var(--text-mid); }
+.sum-val { font-weight: 500; }
+.sum-total { font-size: 15px; font-weight: 600; font-family: 'Playfair Display', serif; color: var(--cognac); }
+.sum-divider { border: none; border-top: 1px solid var(--gold-light); margin: 8px 0; }
+ 
+.form-actions { display: flex; gap: 10px; margin-top: 16px; }
+.btn-primary { flex: 1; background: var(--cognac); color: white; border: none; border-radius: 8px; padding: 10px; font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: background 0.2s; }
+.btn-primary:hover { background: var(--cognac-light); }
+.btn-secondary { padding: 10px 16px; background: white; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; color: var(--text-mid); }
+.ai-fill-btn { display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: #F0EDF8; border: 1px solid #C8C0E8; border-radius: 8px; font-size: 12px; color: #4A3A90; cursor: pointer; font-family: 'DM Sans', sans-serif; margin-bottom: 14px; }
+ 
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+ 
+/* TOAST */
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--cognac-dark); color: white; padding: 12px 20px; border-radius: 10px; font-size: 13px; display: none; z-index: 999; border-left: 3px solid var(--gold); }
+.toast.show { display: block; animation: slideIn 0.3s ease; }
+@keyframes slideIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+</style>
+</head>
+<body>
+ 
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>Chalames</h1>
+    <p>Leather Goods CRM</p>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Tổng quan</div>
+    <div class="nav-item active" onclick="showScreen('dashboard', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-section">Bán hàng</div>
+    <div class="nav-item" onclick="showScreen('inbox', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      Hội thoại
+      <span class="nav-badge">5</span>
+    </div>
+    <div class="nav-item" onclick="showScreen('customers', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      Khách hàng
+    </div>
+    <div class="nav-item" onclick="showScreen('neworder', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      Tạo đơn
+    </div>
+    <div class="nav-section">Chăm sóc</div>
+    <div class="nav-item" onclick="showToast('Tính năng Campaign đang phát triển — Phase 2')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Campaign
+    </div>
+    <div class="nav-item" onclick="showToast('Báo cáo — Phase 2')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Báo cáo
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="user-avatar">LA</div>
+      <div>
+        <div class="user-name">Lan Anh</div>
+        <div class="user-role">CSKH · Online</div>
+      </div>
+    </div>
+  </div>
+</aside>
+ 
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <span class="topbar-title" id="topbar-title">Dashboard</span>
+    <div class="topbar-search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Tìm khách, đơn hàng...">
+    </div>
+    <div class="topbar-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+      <span class="notif-dot"></span>
+    </div>
+    <div class="topbar-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    </div>
+  </div>
+ 
+  <div class="content">
+ 
+    <!-- DASHBOARD -->
+    <div class="screen active" id="screen-dashboard">
+      <div class="dashboard-wrap">
+        <div class="page-header">
+          <h2>Chào buổi tối, Lan Anh 👋</h2>
+          <p>Thứ Sáu, 09 tháng 05, 2026 — Hôm nay có 5 hội thoại chưa xử lý</p>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon">👥</div>
+            <div class="kpi-label">Khách hàng</div>
+            <div class="kpi-value">128</div>
+            <div class="kpi-sub">↑ 12 khách mới tháng này</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon">💬</div>
+            <div class="kpi-label">Hội thoại hôm nay</div>
+            <div class="kpi-value">47</div>
+            <div class="kpi-sub">↑ 8 so với hôm qua</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon">📦</div>
+            <div class="kpi-label">Đơn hàng tháng 5</div>
+            <div class="kpi-value">84</div>
+            <div class="kpi-sub">Tỷ lệ chốt 68%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon">💰</div>
+            <div class="kpi-label">Doanh thu tháng 5</div>
+            <div class="kpi-value">94,2tr</div>
+            <div class="kpi-sub">↑ 18% so với tháng 4</div>
+          </div>
+        </div>
+        <div class="dash-grid">
+          <div class="dash-card">
+            <div class="dash-card-title">Đơn hàng gần nhất</div>
+            <div class="order-row">
+              <div class="order-avatar">MT</div>
+              <div class="order-info"><div class="order-name">Nguyễn Minh Tuấn</div><div class="order-prod">Nịt Noah — Nâu, 95cm</div></div>
+              <div><div class="order-amount">750.000₫</div><div style="margin-top:3px"><span class="status-badge s-processing">Đang xử lý</span></div></div>
+            </div>
+            <div class="order-row">
+              <div class="order-avatar">HN</div>
+              <div class="order-info"><div class="order-name">Trần Thị Hồng Ngọc</div><div class="order-prod">Túi Maya Thuyền — Nâu</div></div>
+              <div><div class="order-amount">2.150.000₫</div><div style="margin-top:3px"><span class="status-badge s-shipped">Đã gửi</span></div></div>
+            </div>
+            <div class="order-row">
+              <div class="order-avatar">PL</div>
+              <div class="order-info"><div class="order-name">Nguyễn Phương Linh</div><div class="order-prod">Giftset Ví + Nịt Anna</div></div>
+              <div><div class="order-amount">1.980.000₫</div><div style="margin-top:3px"><span class="status-badge s-delivered">Đã giao</span></div></div>
+            </div>
+            <div class="order-row">
+              <div class="order-avatar">QB</div>
+              <div class="order-info"><div class="order-name">Trần Quốc Bảo</div><div class="order-prod">Dây đồng hồ Epsom — Đen</div></div>
+              <div><div class="order-amount">400.000₫</div><div style="margin-top:3px"><span class="status-badge s-draft">Nháp</span></div></div>
+            </div>
+            <div class="order-row">
+              <div class="order-avatar" style="background:#FDE8E8;color:#A02020">HN</div>
+              <div class="order-info"><div class="order-name">Võ Thị Hồng Ngọc</div><div class="order-prod">Ví Morita — Bong sơn cạnh</div></div>
+              <div><div class="order-amount">Bảo hành</div><div style="margin-top:3px"><span class="status-badge s-complaint">Khiếu nại</span></div></div>
+            </div>
+          </div>
+          <div class="dash-card">
+            <div class="dash-card-title">Campaign đang chạy</div>
+            <div class="campaign-item">
+              <div class="campaign-dot c-dot-green"></div>
+              <div class="campaign-info">
+                <div class="campaign-name">Sinh nhật tháng 5</div>
+                <div class="campaign-sub">Hồng Ngọc — Voucher 20% (Platinum)</div>
+              </div>
+              <span class="campaign-count">1 KH</span>
+            </div>
+            <div class="campaign-item">
+              <div class="campaign-dot c-dot-gold"></div>
+              <div class="campaign-info">
+                <div class="campaign-name">Hành trình nâng cấp</div>
+                <div class="campaign-sub">Lần mua 1 → Voucher 20%</div>
+              </div>
+              <span class="campaign-count">8 KH</span>
+            </div>
+            <div class="campaign-item">
+              <div class="campaign-dot c-dot-blue"></div>
+              <div class="campaign-info">
+                <div class="campaign-name">Tái kích hoạt</div>
+                <div class="campaign-sub">Không mua 6+ tháng</div>
+              </div>
+              <span class="campaign-count">3 KH</span>
+            </div>
+            <div class="campaign-item">
+              <div class="campaign-dot c-dot-gold"></div>
+              <div class="campaign-info">
+                <div class="campaign-name">Nhắc bảo dưỡng</div>
+                <div class="campaign-sub">Mua > 3 tháng chưa bảo dưỡng</div>
+              </div>
+              <span class="campaign-count">12 KH</span>
+            </div>
+            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-light);">
+              <div class="dash-card-title" style="margin-bottom:10px">Cảnh báo tồn kho</div>
+              <div style="font-size:12px; color:var(--red); display:flex; align-items:center; gap:6px; margin-bottom:6px">
+                <span style="font-size:16px">⚠</span> Giftset Ví+Nịt Anna — còn 6 bộ
+              </div>
+              <div style="font-size:12px; color:var(--amber); display:flex; align-items:center; gap:6px">
+                <span style="font-size:16px">⚠</span> Túi Maya Thuyền — còn 10 cái
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- INBOX -->
+    <div class="screen" id="screen-inbox">
+      <div class="inbox-wrap">
+        <!-- Col 1: Danh sách -->
+        <div class="inbox-col">
+          <div class="inbox-col-header">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            <span class="inbox-col-title">Hội thoại</span>
+            <span class="badge-count">5</span>
+          </div>
+          <div class="inbox-search">
+            <div class="inbox-search-inner">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" placeholder="Tìm khách...">
+            </div>
+          </div>
+          <div class="channel-filter">
+            <span class="ch-pill active">Tất cả</span>
+            <span class="ch-pill">FB</span>
+            <span class="ch-pill">Zalo</span>
+            <span class="ch-pill">Shopee</span>
+            <span class="ch-pill">IG</span>
+          </div>
+          <div class="conv-list">
+            <div class="conv-item active" onclick="selectConv(this, 'minh-tuan')">
+              <div class="conv-avatar av-gold">MT</div>
+              <div class="conv-body">
+                <div class="conv-name-row"><span class="conv-name">Nguyễn Minh Tuấn</span><span class="conv-time">2p</span></div>
+                <div class="conv-preview">Cho mình hỏi nịt Noah còn màu nâu không?</div>
+                <div class="conv-tags"><span class="tag-pill t-fb">Facebook</span><span class="tag-pill t-gold">Gold</span><span style="margin-left:auto" class="unread-dot"></span></div>
+              </div>
+            </div>
+            <div class="conv-item" onclick="selectConv(this, 'phuong-linh')">
+              <div class="conv-avatar av-blue">PL</div>
+              <div class="conv-body">
+                <div class="conv-name-row"><span class="conv-name">Nguyễn Phương Linh</span><span class="conv-time">8p</span></div>
+                <div class="conv-preview">Muốn mua quà tặng bạn trai, budget 2tr</div>
+                <div class="conv-tags"><span class="tag-pill t-ig">Instagram</span><span class="tag-pill t-silver">Silver</span></div>
+              </div>
+            </div>
+            <div class="conv-item" onclick="selectConv(this, 'hong-ngoc')">
+              <div class="conv-avatar av-red">HN</div>
+              <div class="conv-body">
+                <div class="conv-name-row"><span class="conv-name">Võ Thị Hồng Ngọc</span><span class="conv-time">15p</span></div>
+                <div class="conv-preview">Ví Morita của mình bị bong sơn cạnh...</div>
+                <div class="conv-tags"><span class="tag-pill t-zalo">Zalo</span><span class="tag-pill t-urgent">Khiếu nại</span></div>
+              </div>
+            </div>
+            <div class="conv-item" onclick="selectConv(this, 'quoc-bao')">
+              <div class="conv-avatar av-green">QB</div>
+              <div class="conv-body">
+                <div class="conv-name-row"><span class="conv-name">Trần Quốc Bảo</span><span class="conv-time">32p</span></div>
+                <div class="conv-preview">Ship về Đà Nẵng mất mấy ngày vậy?</div>
+                <div class="conv-tags"><span class="tag-pill t-zalo">Zalo</span><span class="tag-pill t-gold">Gold</span></div>
+              </div>
+            </div>
+            <div class="conv-item" onclick="selectConv(this, 'cong-ty-abc')">
+              <div class="conv-avatar av-cognac">DT</div>
+              <div class="conv-body">
+                <div class="conv-name-row"><span class="conv-name">Dũng – Cty ABC</span><span class="conv-time">1g</span></div>
+                <div class="conv-preview">Cần báo giá 50 bộ giftset khắc logo</div>
+                <div class="conv-tags"><span class="tag-pill t-fb">Facebook</span><span class="tag-pill t-b2b">B2B</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- Col 2: Chat -->
+        <div class="chat-col">
+          <div class="chat-header">
+            <div class="conv-avatar av-gold" style="width:32px;height:32px;font-size:11px">MT</div>
+            <div>
+              <div class="chat-header-name" id="chat-name">Nguyễn Minh Tuấn</div>
+              <div class="chat-header-sub" id="chat-sub">Facebook · Gold · đang online</div>
+            </div>
+            <div style="margin-left:auto;display:flex;gap:8px">
+              <button class="filter-btn" style="padding:6px 10px;font-size:11px" onclick="showToast('Xem hồ sơ đầy đủ')">👤 Hồ sơ</button>
+            </div>
+          </div>
+          <div class="chat-messages" id="chat-messages">
+            <div class="msg-wrap">
+              <div class="msg-av">MT</div>
+              <div>
+                <div class="bubble bubble-in">Cho mình hỏi nịt da Noah còn màu nâu không ạ? Size 95cm</div>
+                <div class="msg-time">10:42</div>
+              </div>
+            </div>
+            <div class="msg-wrap out">
+              <div>
+                <div class="bubble bubble-out">Dạ còn anh ơi! Nịt Noah màu nâu size 95cm còn hàng. Anh muốn xem thêm màu khác không ạ?</div>
+                <div class="msg-time right">10:43 ✓✓</div>
+              </div>
+            </div>
+            <div class="msg-wrap">
+              <div class="msg-av">MT</div>
+              <div>
+                <div class="bubble bubble-in">Giá bao nhiêu vậy em? Và ship về Q.1 TP.HCM mất mấy ngày?</div>
+                <div class="msg-time">10:44</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin:4px 0">
+              <div style="flex:1;height:1px;background:var(--border-light)"></div>
+              <span style="font-size:10px;color:var(--text-light)">AI đang phân tích...</span>
+              <div style="flex:1;height:1px;background:var(--border-light)"></div>
+            </div>
+          </div>
+          <div class="ai-suggest">
+            <div class="ai-suggest-label">
+              ✦ AI gợi ý reply
+              <span class="ai-classify">Hỏi giá + Vận chuyển</span>
+            </div>
+            <div class="ai-suggest-text" id="ai-text">"Nịt Noah màu nâu giá 750.000₫ anh ơi. Freeship toàn quốc không điều kiện, giao nội thành TP.HCM trong 24h — anh nhận ngay ngày mai ạ. Anh muốn em tạo đơn luôn không?"</div>
+            <div class="ai-actions">
+              <button class="ai-btn primary" onclick="sendAIReply()">Gửi ngay</button>
+              <button class="ai-btn" onclick="showToast('Chỉnh sửa reply...')">Chỉnh sửa</button>
+              <button class="ai-btn" onclick="showToast('Đã bỏ qua gợi ý')">Bỏ qua</button>
+            </div>
+          </div>
+          <div class="chat-input-area">
+            <textarea class="chat-input" rows="1" placeholder="Nhập tin nhắn..." id="chat-input"></textarea>
+            <button class="chat-send" onclick="sendManualMsg()">Gửi</button>
+          </div>
+        </div>
+ 
+        <!-- Col 3: Profile -->
+        <div class="inbox-col" style="background:var(--cream)">
+          <div class="inbox-col-header">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span class="inbox-col-title">Hồ sơ khách</span>
+          </div>
+          <div style="flex:1;overflow-y:auto;padding-bottom:16px">
+            <div class="profile-section">
+              <div class="profile-head">
+                <div class="profile-av">MT</div>
+                <div>
+                  <div class="profile-name">Nguyễn Minh Tuấn</div>
+                  <div class="profile-sub">0901-xxx-101 · TP.HCM</div>
+                  <div class="profile-tags">
+                    <span class="hang-badge h-gold">Gold</span>
+                    <span class="tag-pill t-fb" style="font-size:10px;padding:2px 6px">Facebook</span>
+                    <span class="tag-pill" style="font-size:10px;padding:2px 6px;background:var(--cream-dark);color:var(--text-mid)">Nam</span>
+                  </div>
+                </div>
+              </div>
+              <div class="stat-mini-grid">
+                <div class="stat-mini"><div class="stat-mini-label">Tổng mua</div><div class="stat-mini-val">4,5tr</div></div>
+                <div class="stat-mini"><div class="stat-mini-label">Số đơn</div><div class="stat-mini-val">3</div></div>
+                <div class="stat-mini"><div class="stat-mini-label">Lần mua cuối</div><div class="stat-mini-val" style="font-size:12px">15/11/25</div></div>
+                <div class="stat-mini"><div class="stat-mini-label">Sinh nhật</div><div class="stat-mini-val" style="font-size:12px">12/03</div></div>
+              </div>
+            </div>
+            <div class="profile-section" style="margin-top:12px">
+              <div class="sec-label">Lịch sử mua</div>
+              <div class="hist-row"><span class="hist-prod">Ví Tochigi (nâu)</span><span class="hist-price">1.500.000₫</span></div>
+              <div class="hist-row"><span class="hist-prod">Nịt Noah (đen)</span><span class="hist-price">750.000₫</span></div>
+              <div class="hist-row"><span class="hist-prod">Giftset Ví + Nịt</span><span class="hist-price">2.100.000₫</span></div>
+            </div>
+            <div class="profile-section" style="margin-top:12px">
+              <div class="sec-label">Đơn nháp từ chat</div>
+              <div class="order-draft-box">
+                <div class="draft-row"><span class="draft-label">Sản phẩm</span><span class="draft-val highlight">Nịt Noah – Nâu</span></div>
+                <div class="draft-row"><span class="draft-label">Size</span><span class="draft-val">95cm</span></div>
+                <div class="draft-row"><span class="draft-label">Giá</span><span class="draft-val">750.000₫</span></div>
+                <div class="draft-row"><span class="draft-label">Freeship</span><span class="draft-val" style="color:var(--green)">✓ Miễn phí</span></div>
+                <div class="draft-row"><span class="draft-label">Địa chỉ</span><span class="draft-val">Q.1, TP.HCM</span></div>
+                <div class="draft-row"><span class="draft-label">SĐT</span><span class="draft-val">0901-xxx-101</span></div>
+                <button class="create-order-btn" onclick="showToast('✓ Đã tạo đơn nháp trong KiotViet!')">Tạo đơn KiotViet</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- CUSTOMERS -->
+    <div class="screen" id="screen-customers">
+      <div class="customers-wrap">
+        <div class="page-header"><h2>Khách hàng</h2><p>128 khách hàng · 5 hạng thành viên</p></div>
+        <div class="cust-toolbar">
+          <div class="cust-search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="Tìm theo tên, SĐT...">
+          </div>
+          <button class="filter-btn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+            Lọc theo hạng
+          </button>
+          <button class="filter-btn">Kênh</button>
+          <button class="add-btn" onclick="showScreen('neworder', document.querySelector('.nav-item:nth-child(7)'))">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Thêm khách
+          </button>
+        </div>
+        <div class="cust-table">
+          <div class="table-header">
+            <div>Khách hàng</div><div>Hạng</div><div>Kênh</div><div>Tổng mua</div><div>Lần mua cuối</div><div>Trạng thái</div>
+          </div>
+          <div class="table-row" onclick="showToast('Mở hồ sơ: Nguyễn Minh Tuấn')">
+            <div class="cust-name-cell"><div class="cust-av av-gold">MT</div><div><div class="cust-full-name">Nguyễn Minh Tuấn</div><div class="cust-phone">0901-xxx-101</div></div></div>
+            <div><span class="hang-badge h-gold">Gold</span></div>
+            <div><span class="tag-pill t-fb">Facebook</span></div>
+            <div class="cell-text">4.500.000₫</div>
+            <div class="cell-muted">15/11/2025</div>
+            <div><span class="status-badge s-processing">Đang mua</span></div>
+          </div>
+          <div class="table-row" onclick="showToast('Mở hồ sơ: Trần Thị Hồng Ngọc')">
+            <div class="cust-name-cell"><div class="cust-av" style="background:#E8EAF0;color:#3040A0">HN</div><div><div class="cust-full-name">Trần Thị Hồng Ngọc</div><div class="cust-phone">0909-xxx-404</div></div></div>
+            <div><span class="hang-badge h-platinum">Platinum</span></div>
+            <div><span class="tag-pill t-ig">Instagram</span></div>
+            <div class="cell-text">8.200.000₫</div>
+            <div class="cell-muted">14/02/2026</div>
+            <div><span class="status-badge s-delivered" style="background:#FAEEDA;color:#B07D20">SN tháng 5 🎂</span></div>
+          </div>
+          <div class="table-row" onclick="showToast('Mở hồ sơ: Lê Hoàng Phúc')">
+            <div class="cust-name-cell"><div class="cust-av av-blue">HP</div><div><div class="cust-full-name">Lê Hoàng Phúc</div><div class="cust-phone">0912-xxx-303</div></div></div>
+            <div><span class="hang-badge h-silver">Silver</span></div>
+            <div><span class="tag-pill t-shopee">Shopee</span></div>
+            <div class="cell-text">1.250.000₫</div>
+            <div class="cell-muted">05/10/2025</div>
+            <div><span class="status-badge s-complaint" style="font-size:10px">Lâu chưa mua</span></div>
+          </div>
+          <div class="table-row" onclick="showToast('Mở hồ sơ: Công ty ABC – Mr. Dũng')">
+            <div class="cust-name-cell"><div class="cust-av av-cognac">DT</div><div><div class="cust-full-name">Cty ABC – Mr. Dũng</div><div class="cust-phone">0908-xxx-505</div></div></div>
+            <div><span class="hang-badge h-diamond">Diamond</span></div>
+            <div><span class="tag-pill t-fb">Facebook</span></div>
+            <div class="cell-text">45.000.000₫</div>
+            <div class="cell-muted">30/03/2026</div>
+            <div><span class="status-badge" style="background:#FAEEDA;color:#B07D20;font-size:10px">B2B — Founder</span></div>
+          </div>
+          <div class="table-row" onclick="showToast('Mở hồ sơ: Nguyễn Phương Linh')">
+            <div class="cust-name-cell"><div class="cust-av av-blue">PL</div><div><div class="cust-full-name">Nguyễn Phương Linh</div><div class="cust-phone">0916-xxx-707</div></div></div>
+            <div><span class="hang-badge h-silver">Silver</span></div>
+            <div><span class="tag-pill t-ig">Instagram</span></div>
+            <div class="cell-text">1.500.000₫</div>
+            <div class="cell-muted">28/04/2026</div>
+            <div><span class="status-badge s-delivered">Đã giao</span></div>
+          </div>
+          <div class="table-row" onclick="showToast('Mở hồ sơ: Trần Quốc Bảo')">
+            <div class="cust-name-cell"><div class="cust-av av-green">QB</div><div><div class="cust-full-name">Trần Quốc Bảo</div><div class="cust-phone">0905-xxx-808</div></div></div>
+            <div><span class="hang-badge h-gold">Gold</span></div>
+            <div><span class="tag-pill t-zalo">Zalo</span></div>
+            <div class="cell-text">3.200.000₫</div>
+            <div class="cell-muted">10/01/2026</div>
+            <div><span class="status-badge s-processing">Đang mua</span></div>
+          </div>
+          <div class="table-row" onclick="showToast('Mở hồ sơ: Võ Thanh Liêm')">
+            <div class="cust-name-cell"><div class="cust-av" style="background:#FDE8E8;color:#A02020">VL</div><div><div class="cust-full-name">Võ Thanh Liêm</div><div class="cust-phone">0903-xxx-606</div></div></div>
+            <div><span class="hang-badge h-bronze">Bronze</span></div>
+            <div><span class="tag-pill" style="background:#F0EEE8;color:#6B4C35;font-size:9px;padding:1px 6px;border-radius:8px">Website</span></div>
+            <div class="cell-text">450.000₫</div>
+            <div class="cell-muted">01/12/2024</div>
+            <div><span class="status-badge s-complaint" style="font-size:10px">Lâu chưa mua</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- NEW ORDER -->
+    <div class="screen" id="screen-neworder">
+      <div class="order-wrap">
+        <div class="page-header"><h2>Tạo đơn hàng</h2><p>Điền thông tin hoặc để AI tự điền từ chat</p></div>
+        <button class="ai-fill-btn" onclick="autoFill()">✦ AI tự điền từ chat của Minh Tuấn</button>
+        <div class="order-form-grid">
+          <div>
+            <div class="form-card" style="margin-bottom:16px">
+              <div class="form-card-title">Thông tin khách hàng</div>
+              <div class="form-row">
+                <div class="form-label">Họ tên khách</div>
+                <input class="form-input" id="f-name" placeholder="Nhập tên khách hàng...">
+              </div>
+              <div class="form-row">
+                <div class="form-label">Số điện thoại</div>
+                <input class="form-input" id="f-phone" placeholder="09xx xxx xxx">
+              </div>
+              <div class="form-row">
+                <div class="form-label">Địa chỉ giao hàng</div>
+                <input class="form-input" id="f-address" placeholder="Số nhà, đường, quận, tỉnh/thành...">
+              </div>
+              <div class="form-row">
+                <div class="form-label">Ghi chú đơn hàng</div>
+                <input class="form-input" id="f-note" placeholder="Gói quà, khắc tên, yêu cầu đặc biệt...">
+              </div>
+            </div>
+            <div class="form-card">
+              <div class="form-card-title">Sản phẩm</div>
+              <div class="product-pick">
+                <select class="form-select" id="product-select">
+                  <option value="">Chọn sản phẩm...</option>
+                  <option value="Nịt Noah – Nâu|750000">Nịt Noah – Nâu (750.000₫)</option>
+                  <option value="Nịt Noah – Đen|750000">Nịt Noah – Đen (750.000₫)</option>
+                  <option value="Nịt Zorro – Đen|1250000">Nịt Zorro – Đen (1.250.000₫)</option>
+                  <option value="Ví Tochigi – Nâu|1500000">Ví Tochigi – Nâu (1.500.000₫)</option>
+                  <option value="Ví BOP RFID|450000">Ví BOP RFID (450.000₫)</option>
+                  <option value="Ví Morita Mini – Nâu|1650000">Ví Morita Mini – Nâu (1.650.000₫)</option>
+                  <option value="Dây ĐH Epsom – Đen|400000">Dây ĐH Epsom – Đen (400.000₫)</option>
+                  <option value="Giftset Ví + Nịt Noah|1950000">Giftset Ví + Nịt (1.950.000₫)</option>
+                  <option value="Giftset Ví + Nịt Anna (nữ)|1980000">Giftset Ví + Nịt Anna nữ (1.980.000₫)</option>
+                </select>
+                <button class="ai-btn" onclick="addProduct()">Thêm</button>
+              </div>
+              <div class="product-list" id="product-list"></div>
+            </div>
+          </div>
+          <div>
+            <div class="form-card" style="margin-bottom:16px">
+              <div class="form-card-title">Vận chuyển & thanh toán</div>
+              <div class="form-row">
+                <div class="form-label">Đơn vị vận chuyển</div>
+                <select class="form-select">
+                  <option>J&T Express (mặc định)</option>
+                  <option>GHN – Giao Hàng Nhanh</option>
+                  <option>GHTK</option>
+                  <option>Tự lấy tại cửa hàng</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <div class="form-label">Phương thức thanh toán</div>
+                <select class="form-select">
+                  <option>Chuyển khoản ngân hàng</option>
+                  <option>COD – Thu tiền khi giao</option>
+                  <option>Thẻ tín dụng/ghi nợ</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <div class="form-label">Kênh phát sinh đơn</div>
+                <select class="form-select">
+                  <option>Facebook</option>
+                  <option>Zalo OA</option>
+                  <option>Instagram</option>
+                  <option>Shopee</option>
+                  <option>Tại cửa hàng</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-card">
+              <div class="form-card-title">Tóm tắt đơn hàng</div>
+              <div class="order-summary">
+                <div class="sum-row"><span class="sum-label">Tạm tính</span><span class="sum-val" id="sum-sub">0₫</span></div>
+                <div class="sum-row"><span class="sum-label">Freeship</span><span class="sum-val" style="color:var(--green)">Miễn phí ✓</span></div>
+                <div class="sum-row"><span class="sum-label">Gói quà</span><span class="sum-val" style="color:var(--green)">Miễn phí ✓</span></div>
+                <hr class="sum-divider">
+                <div class="sum-row"><span class="sum-label">Tổng cộng</span><span class="sum-val sum-total" id="sum-total">0₫</span></div>
+              </div>
+              <div class="form-actions">
+                <button class="btn-secondary" onclick="showToast('Đã lưu nháp')">Lưu nháp</button>
+                <button class="btn-primary" onclick="showToast('✓ Đơn đã tạo trong KiotViet!')">Tạo đơn KiotViet</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+  </div>
+</main>
+ 
+<div class="toast" id="toast"></div>
+ 
+<script>
+function showScreen(name, el) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+  const titles = { dashboard: 'Dashboard', inbox: 'Hội thoại', customers: 'Khách hàng', neworder: 'Tạo đơn hàng' };
+  document.getElementById('topbar-title').textContent = titles[name] || name;
+}
+ 
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+ 
+function selectConv(el, id) {
+  document.querySelectorAll('.conv-item').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  const convData = {
+    'minh-tuan': { name: 'Nguyễn Minh Tuấn', sub: 'Facebook · Gold · đang online', aiText: '"Nịt Noah màu nâu giá 750.000₫ anh ơi. Freeship toàn quốc không điều kiện, giao nội thành TP.HCM trong 24h — anh nhận ngay ngày mai ạ. Anh muốn em tạo đơn luôn không?"' },
+    'phuong-linh': { name: 'Nguyễn Phương Linh', sub: 'Instagram · Silver · 8 phút trước', aiText: '"Dạ với budget 2tr, em gợi ý Giftset Ví + Nịt Anna cho nữ (1.980.000₫) — đang có khuyến mãi, gói quà miễn phí và có thể khắc tên 80k/vị trí. Chị muốn em tư vấn thêm không ạ?"' },
+    'hong-ngoc': { name: 'Võ Thị Hồng Ngọc', sub: 'Zalo · Khiếu nại ⚠ · 15 phút trước', aiText: '⚠ Tình huống nhạy cảm — AI chỉ gợi ý, nhân viên cần xử lý trực tiếp: "Dạ em rất tiếc về trải nghiệm này. Bong sơn cạnh thuộc diện bảo hành miễn phí trọn đời ạ. Chị cho em xin ảnh sản phẩm và mã đơn để em xử lý nhanh nhất có thể nhé!"' },
+    'quoc-bao': { name: 'Trần Quốc Bảo', sub: 'Zalo · Gold · 32 phút trước', aiText: '"Dạ Chalames freeship toàn quốc không điều kiện anh ơi! Từ TP.HCM về Đà Nẵng khoảng 3–5 ngày làm việc qua J&T Express. Anh đặt hôm nay em gửi ngay chiều nay ạ."' },
+    'cong-ty-abc': { name: 'Dũng – Cty ABC', sub: 'Facebook · B2B · Diamond · 1 giờ trước', aiText: '⚡ Khách B2B lớn — Chuyển cho Founder xử lý: "Dạ anh Dũng, em ghi nhận yêu cầu 50 bộ giftset có khắc logo. Founder của Chalames sẽ liên hệ anh trực tiếp trong 30 phút để trao đổi chi tiết và báo giá ạ!"' },
+  };
+  const d = convData[id];
+  if (d) {
+    document.getElementById('chat-name').textContent = d.name;
+    document.getElementById('chat-sub').textContent = d.sub;
+    document.getElementById('ai-text').textContent = d.aiText;
+  }
+}
+ 
+function sendAIReply() {
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg-wrap out';
+  div.innerHTML = `<div><div class="bubble bubble-out">${document.getElementById('ai-text').textContent.replace(/^"|"$/g,'')}</div><div class="msg-time right">Vừa xong ✓✓</div></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  showToast('✓ Đã gửi tin nhắn');
+}
+ 
+function sendManualMsg() {
+  const input = document.getElementById('chat-input');
+  if (!input.value.trim()) return;
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg-wrap out';
+  div.innerHTML = `<div><div class="bubble bubble-out">${input.value}</div><div class="msg-time right">Vừa xong ✓✓</div></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  input.value = '';
+}
+ 
+let products = [];
+function addProduct() {
+  const sel = document.getElementById('product-select');
+  if (!sel.value) return;
+  const [name, price] = sel.value.split('|');
+  products.push({ name, price: parseInt(price) });
+  renderProducts();
+}
+ 
+function renderProducts() {
+  const list = document.getElementById('product-list');
+  list.innerHTML = products.map((p, i) => `
+    <div class="product-item">
+      <span class="product-item-name">${p.name}</span>
+      <span class="product-item-price">${p.price.toLocaleString('vi-VN')}₫</span>
+      <span class="remove-btn" onclick="removeProduct(${i})">×</span>
+    </div>`).join('');
+  const total = products.reduce((s, p) => s + p.price, 0);
+  const fmt = v => v.toLocaleString('vi-VN') + '₫';
+  document.getElementById('sum-sub').textContent = fmt(total);
+  document.getElementById('sum-total').textContent = fmt(total);
+}
+ 
+function removeProduct(i) { products.splice(i, 1); renderProducts(); }
+ 
+function autoFill() {
+  document.getElementById('f-name').value = 'Nguyễn Minh Tuấn';
+  document.getElementById('f-phone').value = '0901-xxx-101';
+  document.getElementById('f-address').value = 'Quận 1, TP. Hồ Chí Minh';
+  document.getElementById('f-note').value = 'Khách Gold — gói quà đẹp';
+  products = [{ name: 'Nịt Noah – Nâu, 95cm', price: 750000 }];
+  renderProducts();
+  showToast('✓ AI đã tự điền từ chat Minh Tuấn');
+}
+ 
+document.querySelectorAll('.ch-pill').forEach(p => {
+  p.onclick = () => { document.querySelectorAll('.ch-pill').forEach(x => x.classList.remove('active')); p.classList.add('active'); };
+});
+ 
+document.getElementById('chat-input').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendManualMsg(); } });
+</script>
+</body>
+</html>
+ 
